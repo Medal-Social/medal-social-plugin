@@ -4,6 +4,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_openai_zip as package
@@ -41,6 +42,8 @@ class OpenAIPackageTest(unittest.TestCase):
             "supportURL": ("plugin.json", lambda d: openai(d)["interface"].update(supportURL="http://example.com")),
             "repository": ("plugin.json", lambda d: d.update(repository="https://a:b@github.com/x")),
             "websiteURL": ("plugin.json", lambda d: openai(d)["interface"].update(websiteURL="https://:x@example.com")),
+            "termsOfServiceURL": ("plugin.json", lambda d: openai(d)["interface"].update(termsOfServiceURL="https://example.com/a ")),
+            "demo_recording_url": ("plugin.json", lambda d: openai(d)["review"].update(demo_recording_url="http://example.com")),
             "brandColorDark": ("plugin.json", lambda d: openai(d)["interface"].update(brandColorDark="#222222")),
             "keywords: must be a list": ("plugin.json", lambda d: d.update(keywords="marketing")),
             "author: must be an object": ("plugin.json", lambda d: d.update(author="Medal Social")),
@@ -83,9 +86,16 @@ class OpenAIPackageTest(unittest.TestCase):
     def test_rejects_duplicate_json_fields_and_other_encodings(self):
         doubled = self.contents["mcp.json"].replace(b'"type": "oauth",', b'"type": "oauth", "type": "oauth",')
         self.assertIn("duplicate field", package.validate({**self.contents, "mcp.json": doubled})[0])
+        utf16 = self.contents["plugin.json"].decode().encode("utf-16")
+        self.assertIn("not valid JSON", package.validate({**self.contents, "plugin.json": utf16})[0])
         path = "skills/medal-branded-email/SKILL.md"
         errors = package.validate({**self.contents, path: self.contents[path] + b"\xf8"})
         self.assertTrue(any("UTF-8" in e for e in errors))
+
+    def test_unknown_options_stop_the_build(self):
+        with mock.patch.object(sys, "argv", ["build", "--with-oauth"]), self.assertRaises(SystemExit) as stop:
+            package.main()
+        self.assertIn("unknown option --with-oauth", str(stop.exception))
 
     def test_sign_in_settings_can_be_left_out(self):
         servers = json.loads(package.without_auth(self.contents)["mcp.json"])["mcpServers"]

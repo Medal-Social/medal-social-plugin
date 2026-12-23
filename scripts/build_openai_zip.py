@@ -105,8 +105,9 @@ def validate(contents):
         text(value, label, limit)
         parts = urlsplit(value if isinstance(value, str) else "")
         check(
-            parts.scheme == "https" and parts.hostname and "@" not in parts.netloc and not parts.fragment,
-            f"{label}: must be an HTTPS URL without credentials or fragment",
+            parts.scheme == "https" and parts.hostname and "@" not in parts.netloc and not parts.fragment
+            and not re.search(r"\s", value),
+            f"{label}: must be an HTTPS URL without spaces, credentials or fragment",
         )
 
     def forbidden(value, label):
@@ -139,7 +140,7 @@ def validate(contents):
     documents = {}
     for name in ("plugin.json", "mcp.json"):
         try:
-            documents[name] = json.loads(contents[name], object_pairs_hook=unique)
+            documents[name] = json.loads(contents[name].decode("utf-8"), object_pairs_hook=unique)
         except (KeyError, ValueError) as error:
             return [f"{name}: missing or not valid JSON ({error})"]
         if not isinstance(documents[name], dict):
@@ -201,7 +202,10 @@ def validate(contents):
               f"{field}: must be square, 48 to 4096 px, at most 5 MiB")
 
     # Review and publication
-    cases = openai.get("review", {}).get("test_cases", {})
+    review = openai.get("review", {})
+    if "demo_recording_url" in review:
+        https(review["demo_recording_url"], "demo_recording_url")
+    cases = review.get("test_cases", {})
     for kind, count in (("positive", 5), ("negative", 3)):
         check(len(cases.get(kind, [])) == count, f"{kind} test cases: exactly {count} required")
         for case in cases.get(kind, []):
@@ -282,6 +286,9 @@ def build(contents, target):
 
 
 def main():
+    unknown = sorted(set(sys.argv[1:]) - {"--check", "--with-auth"})
+    if unknown:
+        sys.exit(f"error: unknown option {', '.join(unknown)}; use --check or --with-auth")
     try:
         contents = {path: source.read_bytes() for path, source in package_files().items()}
     except OSError as error:
