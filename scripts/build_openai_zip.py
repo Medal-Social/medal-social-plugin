@@ -11,6 +11,7 @@ https://developers.openai.com/plugins/deploy/submission-errors
 import json
 import re
 import struct
+import subprocess
 import sys
 import unicodedata
 import zipfile
@@ -48,10 +49,13 @@ def package_files(root=ROOT):
         "assets/logo.png": root / "assets/logo.png",
         "LICENSE": root / "LICENSE",
     }
-    for path in sorted((root / "skills").rglob("*")):
-        relative = path.relative_to(root)
-        if path.is_file() and not any(part.startswith(".") for part in relative.parts):
-            files[relative.as_posix()] = path
+    # Only tracked files, so local notes and backups never reach a public ZIP.
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z", "--", "skills"],
+        cwd=root, check=True, capture_output=True, text=True,
+    ).stdout
+    for path in filter(None, tracked.split("\0")):
+        files[path] = root / path
     return files
 
 
@@ -202,7 +206,12 @@ def validate(contents):
         if not match:
             errors.append(f"skill {folder}: SKILL.md with front matter required")
             continue
-        fields = dict(re.findall(r"^(\w+): (.+)$", match[1], re.M))
+        # Accept only plain single-line values: no YAML parser in the standard library.
+        lines = match[1].split("\n")
+        if not all(re.fullmatch(r"[\w-]+: [^\s|>&*!].*", line) for line in lines):
+            errors.append(f"skill {folder}: front matter values must each fit on one line")
+            continue
+        fields = dict(line.split(": ", 1) for line in lines)
         text(fields.get("name"), f"skill {folder} name", 64)
         text(fields.get("description"), f"skill {folder} description", 1024)
         check(match[2].strip(), f"skill {folder}: instructions are empty")

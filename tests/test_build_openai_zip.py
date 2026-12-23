@@ -49,6 +49,20 @@ class OpenAIPackageTest(unittest.TestCase):
             with self.subTest(expected):
                 self.assertTrue(any(expected in e for e in self.errors_after(path, change)))
 
+    def test_untracked_skill_files_are_left_out(self):
+        note = package.ROOT / "skills/medal-branded-email/untracked-test-note.md"
+        note.write_text("private")
+        self.addCleanup(note.unlink)
+        self.assertEqual(set(package.package_files()), set(self.contents))
+
+    def test_rejects_multiline_skill_descriptions(self):
+        path = "skills/medal-branded-email/SKILL.md"
+        for value in ("description: >-\n  Folded text", "description: Wrapped\n  text"):
+            with self.subTest(value):
+                source = f"---\nname: medal-branded-email\n{value}\n---\nBody\n".encode()
+                errors = package.validate({**self.contents, path: source})
+                self.assertTrue(any("one line" in e for e in errors))
+
     def test_zip_is_reproducible_with_the_manifest_at_its_root(self):
         with tempfile.TemporaryDirectory() as folder:
             first, second = Path(folder, "a.zip"), Path(folder, "b.zip")
