@@ -51,6 +51,8 @@ class OpenAIPackageTest(unittest.TestCase):
             "category: not": ("plugin.json", lambda d: openai(d)["interface"].update(category=["Finance"])),
             "positive": ("plugin.json", lambda d: openai(d)["review"]["test_cases"]["positive"].pop()),
             "test_credentials": ("plugin.json", lambda d: openai(d)["review"].update(test_credentials="x")),
+            "review: unknown field": ("plugin.json", lambda d: openai(d)["review"].update(test_account={"password": "x"})),
+            "countries": ("plugin.json", lambda d: openai(d)["publication"].update(countries=[])),
             "registrationUrl": ("mcp.json", lambda d: auth(d).pop("registrationUrl")),
             "client_secret": ("mcp.json", lambda d: auth(d)["client"].update(client_secret="x")),
         }
@@ -78,7 +80,7 @@ class OpenAIPackageTest(unittest.TestCase):
         errors = package.validate({
             **self.contents,
             "skills/medal-branded-email/SKILL.md": source,
-            "assets/logo.png": self.contents["assets/logo.png"][:10],
+            "assets/logo.png": self.contents["assets/logo.png"][:-100],
         })
         for expected in ("duplicate front matter", "logo: must be"):
             self.assertTrue(any(expected in e for e in errors))

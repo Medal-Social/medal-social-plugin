@@ -194,8 +194,9 @@ def validate(contents):
     for field in ("logo", "composerIcon"):
         path = str(listing.get(field, ""))
         image = contents.get(path.removeprefix("./"), b"")
-        if not path.startswith("./") or len(image) < 24 or not image.startswith(b"\x89PNG\r\n\x1a\n"):
-            errors.append(f"{field}: must be a ./ path to a PNG in the package")
+        complete = image.startswith(b"\x89PNG\r\n\x1a\n") and image[-8:-4] == b"IEND"
+        if not path.startswith("./") or len(image) < 24 or not complete:
+            errors.append(f"{field}: must be a ./ path to a complete PNG in the package")
             continue
         width, height = struct.unpack(">II", image[16:24])
         check(width == height and 48 <= width <= 4096 and len(image) <= 5 * 1024**2,
@@ -203,6 +204,7 @@ def validate(contents):
 
     # Review and publication
     review = openai.get("review", {})
+    check(set(review) <= {"test_cases", "demo_recording_url"}, "review: unknown field")
     if "demo_recording_url" in review:
         https(review["demo_recording_url"], "demo_recording_url")
     cases = review.get("test_cases", {})
@@ -217,8 +219,9 @@ def validate(contents):
     publication = openai.get("publication", {})
     text(publication.get("release_notes"), "release_notes", 4000, multiline=True)
     countries = publication.get("countries", [])
-    check(all(re.fullmatch(r"[A-Z]{2}", c) for c in countries) and len(set(countries)) == len(countries),
-          "countries: must be unique uppercase two-letter codes")
+    check(countries and all(re.fullmatch(r"[A-Z]{2}", c) for c in countries)
+          and len(set(countries)) == len(countries),
+          "countries: must be a non-empty list of unique uppercase two-letter codes")
 
     # Remote server and sign-in
     check(mcp.get("$schema") == SCHEMAS + "mcp.schema.json", "mcp.json: wrong $schema")
