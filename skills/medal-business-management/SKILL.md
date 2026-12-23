@@ -1,6 +1,6 @@
 ---
 name: medal-business-management
-description: Answer Medal workspace, booking, website traffic and Google Business hours questions, and prepare approved workspace, booking, hours or Sanity copy changes through the Medal Social connector.
+description: Answer Medal workspace, booking, website traffic and Google Business hours questions, and prepare approved booking, hours or Sanity copy changes through the Medal Social connector.
 ---
 
 Use the connected Medal Social MCP and its current tool schemas. Work in the selected workspace. Resolve people, locations, sites and appointments by their returned names and identifiers; ask the user to choose when more than one matches. Never invent identifiers, metrics or completed changes.
@@ -15,7 +15,7 @@ Use today's summary or bounded search, then inspect the matching appointment. Re
 
 ## Workspace
 
-Use member reads to resolve the target. Rename and invitation tools require administrator authority; role changes require an owner. Invitations may immediately add a verified existing user or send an invitation email. Ownership transfer, self-role changes, billing and workspace deletion are outside this workflow.
+Use member reads to resolve the target. Renaming, invitations and role changes are not offered to every assistant. When those tools are missing, reconnecting does not add them: say so, and point the user to the workspace settings in Medal Social. Where they are offered, rename and invitation tools require administrator authority; role changes require an owner. Invitations may immediately add a verified existing user or send an invitation email. Ownership transfer, self-role changes, billing and workspace deletion are outside this workflow.
 
 ## Traffic and website copy
 
@@ -31,7 +31,7 @@ Select the correct business location and read its current hours. Regular and spe
 
 ## Availability
 
-Tool availability depends on the deployed server, granted scopes, workspace role, plan and connected providers. Older grants need reconnection to gain new permissions. Explain a missing capability without claiming it was performed. The same business logic serves compatible hosts; a package or directory receipt is not proof that a particular host passed a live test.
+Tool availability depends on the deployed server, granted scopes, workspace role, plan and connected providers. Older grants need reconnection to gain new permissions, except for the workspace changes described above. Explain a missing capability without claiming it was performed. The same business logic serves compatible hosts; a package or directory receipt is not proof that a particular host passed a live test.
 
 ## Booking cancellation
 
