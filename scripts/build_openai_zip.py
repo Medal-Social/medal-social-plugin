@@ -50,10 +50,13 @@ def package_files(root=ROOT):
         "LICENSE": root / "LICENSE",
     }
     # Only tracked files, so local notes and backups never reach a public ZIP.
-    tracked = subprocess.run(
-        ["git", "ls-files", "-z", "--", "skills"],
-        cwd=root, check=True, capture_output=True, text=True,
-    ).stdout
+    try:
+        tracked = subprocess.run(
+            ["git", "ls-files", "-z", "--", "skills"],
+            cwd=root, check=True, capture_output=True, text=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        sys.exit("error: run this from a git clone, with git installed")
     for path in filter(None, tracked.split("\0")):
         files[path] = root / path
     return files
@@ -208,8 +211,9 @@ def validate(contents):
             continue
         # Accept only plain single-line values: no YAML parser in the standard library.
         lines = match[1].split("\n")
-        if not all(re.fullmatch(r"[\w-]+: [^\s|>&*!].*", line) for line in lines):
-            errors.append(f"skill {folder}: front matter values must each fit on one line")
+        plain = r"[\w-]+: (?!.*(: | #|:$))[A-Za-z0-9].*"
+        if not all(re.fullmatch(plain, line) for line in lines):
+            errors.append(f"skill {folder}: front matter values must be plain text on one line, without ': ' or ' #'")
             continue
         fields = dict(line.split(": ", 1) for line in lines)
         text(fields.get("name"), f"skill {folder} name", 64)

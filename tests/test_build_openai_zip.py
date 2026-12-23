@@ -55,9 +55,10 @@ class OpenAIPackageTest(unittest.TestCase):
         self.addCleanup(note.unlink)
         self.assertEqual(set(package.package_files()), set(self.contents))
 
-    def test_rejects_multiline_skill_descriptions(self):
+    def test_rejects_front_matter_that_yaml_reads_differently(self):
         path = "skills/medal-branded-email/SKILL.md"
-        for value in ("description: >-\n  Folded text", "description: Wrapped\n  text"):
+        for value in ("description: >-\n  Folded text", "description: Wrapped\n  text",
+                      'description: ""', "description: Use for email: drafts", "description: Text # comment"):
             with self.subTest(value):
                 source = f"---\nname: medal-branded-email\n{value}\n---\nBody\n".encode()
                 errors = package.validate({**self.contents, path: source})
