@@ -29,6 +29,13 @@ CATEGORIES = {
     "Data & Analytics", "Communication", "Education & Research", "Security",
     "Finance", "Healthcare", "Travel", "Entertainment", "Other",
 }
+# JSON type of every object and list the checks read, by field name.
+FIELD_TYPES = {
+    "author": dict, "extensions": dict, "com.openai": dict, "interface": dict,
+    "review": dict, "test_cases": dict, "publication": dict, "mcpServers": dict,
+    "auth": dict, "client": dict, "keywords": list, "capabilities": list,
+    "defaultPrompt": list, "countries": list, "positive": list, "negative": list,
+}
 # Keys the portal rejects, or that could carry a secret into a public ZIP.
 FORBIDDEN_KEYS = {
     "test_credentials", "reviewer_instructions", "clientSecret",
@@ -108,6 +115,19 @@ def validate(contents):
             for child in value:
                 forbidden(child, label)
 
+    def wrong_types(value, label):
+        for key, child in value.items():
+            path, expected = f"{label}.{key}", FIELD_TYPES.get(key)
+            if expected and not isinstance(child, expected):
+                errors.append(f"{path}: must be {'an object' if expected is dict else 'a list'}")
+            elif isinstance(child, dict):
+                wrong_types(child, path)
+            elif isinstance(child, list):
+                kind = dict if key in ("positive", "negative") else str
+                check(all(isinstance(item, kind) for item in child), f"{path}: wrong entry type")
+            elif label.endswith(".mcpServers"):
+                errors.append(f"{path}: must be an object")
+
     documents = {}
     for name in ("plugin.json", "mcp.json"):
         try:
@@ -117,6 +137,9 @@ def validate(contents):
         if not isinstance(documents[name], dict):
             return [f"{name}: must be a JSON object"]
         forbidden(documents[name], name)
+        wrong_types(documents[name], name)
+    if errors:
+        return errors
     manifest, mcp = documents["plugin.json"], documents["mcp.json"]
 
     # Package identity
