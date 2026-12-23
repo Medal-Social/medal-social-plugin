@@ -32,6 +32,19 @@ CATEGORIES = {
     "Data & Analytics", "Communication", "Education & Research", "Security",
     "Finance", "Healthcare", "Travel", "Entertainment", "Other",
 }
+# The fields this package uses. Anything else is a typo, or a login that must stay out of the ZIP.
+OPENAI_FIELDS = {
+    "com.openai": {"interface", "review", "publication"},
+    "interface": {
+        "displayName", "shortDescription", "longDescription", "developerName", "category",
+        "capabilities", "defaultPrompt", "websiteURL", "supportURL", "privacyPolicyURL",
+        "termsOfServiceURL", "brandColor", "brandColorDark", "logo", "composerIcon",
+    },
+    "review": {"test_cases", "demo_recording_url"},
+    "test_cases": {"positive", "negative"},
+    "publication": {"release_notes", "countries"},
+}
+CASE_FIELDS = {"description", "prompt", "tools_triggered", "expected_behavior"}
 # JSON type of every object and list the checks read, by field name.
 FIELD_TYPES = {
     "author": dict, "extensions": dict, "com.openai": dict, "interface": dict,
@@ -170,6 +183,10 @@ def validate(contents):
     # Listing
     openai = manifest.get("extensions", {}).get("com.openai", {})
     listing = openai.get("interface", {})
+    sections = {"com.openai": openai, **openai, "test_cases": openai.get("review", {}).get("test_cases", {})}
+    for section, known in OPENAI_FIELDS.items():
+        for field in sorted(set(sections.get(section, {})) - known):
+            errors.append(f"{section}.{field}: unknown field")
     for field, limit in (("displayName", 30), ("shortDescription", 30), ("developerName", 80)):
         text(listing.get(field), field, limit)
     text(listing.get("longDescription"), "longDescription", 4000, multiline=True)
@@ -179,7 +196,7 @@ def validate(contents):
     for value in capabilities:
         text(value, "capabilities", 120)
     prompts = listing.get("defaultPrompt", [])
-    check(len(prompts) <= 3, "defaultPrompt: limit 3")
+    check(1 <= len(prompts) <= 3, "defaultPrompt: 1 to 3 required")
     check(len({" ".join(unicodedata.normalize("NFKC", p).split()) for p in prompts}) == len(prompts),
           "defaultPrompt: must be unique")
     for value in prompts:
@@ -204,13 +221,13 @@ def validate(contents):
 
     # Review and publication
     review = openai.get("review", {})
-    check(set(review) <= {"test_cases", "demo_recording_url"}, "review: unknown field")
     if "demo_recording_url" in review:
         https(review["demo_recording_url"], "demo_recording_url")
     cases = review.get("test_cases", {})
     for kind, count in (("positive", 5), ("negative", 3)):
         check(len(cases.get(kind, [])) == count, f"{kind} test cases: exactly {count} required")
         for case in cases.get(kind, []):
+            check(set(case) <= CASE_FIELDS, f"{kind} test case: unknown field")
             required = ["description", "prompt"]
             if kind == "positive":
                 required += ["tools_triggered", "expected_behavior"]
@@ -261,6 +278,8 @@ def validate(contents):
         fields = dict(line.split(": ", 1) for line in lines)
         check(len(fields) == len(lines), f"skill {folder}: duplicate front matter field")
         text(fields.get("name"), f"skill {folder} name", 64)
+        check(fields.get("name") == folder and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", folder),
+              f"skill {folder}: name must be kebab-case and match its folder")
         text(fields.get("description"), f"skill {folder} description", 1024)
         check(match[2].strip(), f"skill {folder}: instructions are empty")
         check(len(f"{name}:{fields.get('name')}") <= 64, f"skill {folder}: plugin:skill name over 64")
