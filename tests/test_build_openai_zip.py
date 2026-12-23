@@ -21,11 +21,11 @@ class OpenAIPackageTest(unittest.TestCase):
     def test_package_is_valid(self):
         self.assertEqual(package.validate(self.contents), [])
 
-    def test_identity_matches_the_other_hosts(self):
+    def test_version_matches_the_other_hosts(self):
         ours = json.loads(self.contents["plugin.json"])
         for host in (".claude-plugin", ".cursor-plugin"):
             other = json.loads((package.ROOT / host / "plugin.json").read_text())
-            self.assertEqual((ours["name"], ours["version"]), (other["name"], other["version"]))
+            self.assertEqual(ours["version"], other["version"])
 
     def test_server_address_matches_the_shared_config(self):
         ours = json.loads(self.contents["mcp.json"])["mcpServers"]["medal-social"]["url"]

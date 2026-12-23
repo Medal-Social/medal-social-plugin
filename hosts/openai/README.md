@@ -18,8 +18,9 @@ OpenAI reads sign-in settings from `extensions` on the server entry in `mcp.json
 
 ## Before submitting
 
+- Keep `name` as it is. OpenAI assigned it to the existing plugin, and an update with another name is refused. People see `displayName`.
 - Set the same release version here, in `.claude-plugin/plugin.json` and in `.cursor-plugin/plugin.json`.
-- Select the verified developer identity in OpenAI's portal. The directory shows that name instead of `developerName`.
+- Select the verified developer identity in OpenAI's portal. It is Medal Social AS, and the directory shows that name whatever `developerName` says.
 - Add the demo video as `extensions["com.openai"].review.demo_recording_url`, or enter it in the portal.
 - Enter the reviewer login only in the portal. Never put it in this repository or the ZIP.
 
