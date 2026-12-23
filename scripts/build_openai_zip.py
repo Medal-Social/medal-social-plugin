@@ -167,6 +167,8 @@ def validate(contents):
     # Package identity
     check(manifest.get("$schema") == SCHEMAS + "plugin.schema.json", "plugin.json: wrong $schema")
     check(set(manifest) <= MANIFEST_FIELDS, "plugin.json: unknown top-level field")
+    check(set(manifest.get("extensions", {})) <= {"com.openai"}, "extensions: unknown field")
+    check(set(manifest.get("author", {})) <= {"name", "email", "url"}, "author: unknown field")
     name = str(manifest.get("name", ""))
     check(len(name) <= 64 and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name), "name: must be kebab-case, limit 64")
     version = str(manifest.get("version", ""))
@@ -228,9 +230,9 @@ def validate(contents):
         check(len(cases.get(kind, [])) == count, f"{kind} test cases: exactly {count} required")
         for case in cases.get(kind, []):
             check(set(case) <= CASE_FIELDS, f"{kind} test case: unknown field")
-            required = ["description", "prompt"]
-            if kind == "positive":
-                required += ["tools_triggered", "expected_behavior"]
+            required = ["description", "prompt", "expected_behavior"]
+            if kind == "positive" or "tools_triggered" in case:
+                required.append("tools_triggered")
             for field in required:
                 text(case.get(field), f"{kind} test case {field}", 4000, multiline=True)
     publication = openai.get("publication", {})
@@ -249,7 +251,12 @@ def validate(contents):
         check(set(server) == {"type", "url", "extensions"}, f"{label}: unexpected server fields")
         check(server.get("type") == "streamable-http", f"{label}: type must be streamable-http")
         https(server.get("url"), f"{label} url")
-        auth = server.get("extensions", {}).get("com.openai", {}).get("auth", {})
+        extensions = server.get("extensions", {})
+        settings = extensions.get("com.openai", {})
+        auth = settings.get("auth", {})
+        check(set(extensions) <= {"com.openai"} and set(settings) <= {"auth"}
+              and set(auth) <= {"type", "authorizationUrl", "tokenUrl", "registrationUrl", "client"},
+              f"{label} extensions: unknown field")
         check(auth.get("type") == "oauth", f"{label} auth.type: must be oauth")
         check(auth.get("client") == {"mode": "dcr"}, f"{label} auth.client: must contain only mode dcr")
         for field in ("authorizationUrl", "tokenUrl", "registrationUrl"):
