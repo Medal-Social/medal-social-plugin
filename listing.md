@@ -46,7 +46,7 @@ Arrange a dedicated, populated demo account through the submission portal's priv
 
 Create editable, on-brand email drafts with Medal Social, then handle everyday business tasks in the same workspace. Brand Center supplies your voice, logo, colors and email footer. Use approved images and native email modules, and open the saved draft in Medal's visual builder.
 
-Ask about today's bookings, available appointments or website traffic. Preview a new booking, reschedule an appointment, rename your workspace or invite a teammate. Owners can change member roles. For a connected Google Business Profile, preview regular or holiday opening-hour updates. For a connected Sanity site, save supported text edits as drafts and approve publication separately.
+Ask about today's bookings, available appointments or website traffic. Preview a new booking or reschedule an appointment. For a connected Google Business Profile, preview regular or holiday opening-hour updates. For a connected Sanity site, save supported text edits as drafts and approve publication separately.
 
 Consequential changes require a fresh preview and explicit approval. Website editing preserves structure and existing editorial drafts. Custom validators require Studio review; the connector cannot publish those review drafts. Booking creation uses an existing customer and does not collect online payment; confirmations and reminders may be sent. Google may review submitted hours, and CMS publication does not prove that website caches refreshed. Email tools remain draft-only.
 
@@ -57,7 +57,7 @@ Requires a Medal Social account, a configured workspace, relevant modules and pe
 1. What bookings do we have today, grouped by service and staff? Use our workspace time zone.
 2. Find a free time for this customer tomorrow and preview the booking, including price and notification effects.
 3. Show our website traffic for the last 28 days, including data sources and freshness.
-4. Preview inviting this colleague as a member. Show the workspace and access before applying it.
+4. List the members of this workspace and their roles.
 5. Preview our holiday opening hours on Google. Preserve the other days and tell me whether Google is still reviewing the update.
 6. Use Brand Center to improve this page heading. Show the exact text changes, save a draft after approval, and give me the editor link. Ask separately before publication.
 
