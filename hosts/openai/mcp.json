@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "medal-social": {
+      "type": "streamable-http",
+      "url": "https://mcp.medalsocial.com/plugins/marketing/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://app.medalsocial.com/api/auth/oauth2/authorize",
+            "tokenUrl": "https://app.medalsocial.com/api/auth/oauth2/token",
+            "registrationUrl": "https://app.medalsocial.com/api/auth/oauth2/register",
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
+    }
+  }
+}
