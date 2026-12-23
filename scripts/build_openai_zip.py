@@ -122,11 +122,11 @@ def validate(contents):
                 errors.append(f"{path}: must be {'an object' if expected is dict else 'a list'}")
             elif isinstance(child, dict):
                 wrong_types(child, path)
+            elif label.endswith(".mcpServers"):
+                errors.append(f"{path}: must be an object")
             elif isinstance(child, list):
                 kind = dict if key in ("positive", "negative") else str
                 check(all(isinstance(item, kind) for item in child), f"{path}: wrong entry type")
-            elif label.endswith(".mcpServers"):
-                errors.append(f"{path}: must be an object")
 
     documents = {}
     for name in ("plugin.json", "mcp.json"):
@@ -163,7 +163,7 @@ def validate(contents):
     for field, limit in (("displayName", 30), ("shortDescription", 30), ("developerName", 80)):
         text(listing.get(field), field, limit)
     text(listing.get("longDescription"), "longDescription", 4000, multiline=True)
-    check(listing.get("category") in CATEGORIES, "category: not on OpenAI's list")
+    check(str(listing.get("category")) in CATEGORIES, "category: not on OpenAI's list")
     capabilities = listing.get("capabilities", [])
     check(len(capabilities) <= 20, "capabilities: limit 20")
     for value in capabilities:
@@ -260,8 +260,14 @@ def build(contents, target):
 
 
 def main():
-    contents = {path: source.read_bytes() for path, source in package_files().items()}
-    errors = validate(contents)
+    try:
+        contents = {path: source.read_bytes() for path, source in package_files().items()}
+    except OSError as error:
+        sys.exit(f"error: cannot read {error.filename}: {error.strerror}")
+    try:
+        errors = validate(contents)
+    except (AttributeError, TypeError, ValueError) as error:
+        sys.exit(f"error: a manifest field has an unexpected type or value ({error})")
     if errors:
         print("\n".join(f"error: {error}" for error in errors), file=sys.stderr)
         return 1

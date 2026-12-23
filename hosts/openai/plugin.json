@@ -64,7 +64,7 @@
             },
             {
               "description": "Draft a post in the brand voice",
-              "prompt": "Use our brand voice to write a post about our new opening hours. Save it as a private draft.",
+              "prompt": "Use our brand voice to write a post about our new opening hours: 8 to 18 on weekdays and 10 to 16 on Saturdays. Save it as a private draft.",
               "tools_triggered": "get_brand_profile, create_post_draft",
               "expected_behavior": "One draft, nothing published."
             },
