@@ -102,7 +102,7 @@ def validate(contents):
         text(value, label, limit)
         parts = urlsplit(value if isinstance(value, str) else "")
         check(
-            parts.scheme == "https" and parts.hostname and not parts.username and not parts.fragment,
+            parts.scheme == "https" and parts.hostname and "@" not in parts.netloc and not parts.fragment,
             f"{label}: must be an HTTPS URL without credentials or fragment",
         )
 
@@ -184,7 +184,7 @@ def validate(contents):
     for field in ("logo", "composerIcon"):
         path = str(listing.get(field, ""))
         image = contents.get(path.removeprefix("./"), b"")
-        if not path.startswith("./") or not image.startswith(b"\x89PNG\r\n\x1a\n"):
+        if not path.startswith("./") or len(image) < 24 or not image.startswith(b"\x89PNG\r\n\x1a\n"):
             errors.append(f"{field}: must be a ./ path to a PNG in the package")
             continue
         width, height = struct.unpack(">II", image[16:24])
@@ -239,6 +239,7 @@ def validate(contents):
             errors.append(f"skill {folder}: front matter values must be plain text on one line, without ': ' or ' #'")
             continue
         fields = dict(line.split(": ", 1) for line in lines)
+        check(len(fields) == len(lines), f"skill {folder}: duplicate front matter field")
         text(fields.get("name"), f"skill {folder} name", 64)
         text(fields.get("description"), f"skill {folder} description", 1024)
         check(match[2].strip(), f"skill {folder}: instructions are empty")

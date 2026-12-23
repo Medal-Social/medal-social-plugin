@@ -39,6 +39,7 @@ class OpenAIPackageTest(unittest.TestCase):
             "shortDescription": ("plugin.json", lambda d: openai(d)["interface"].update(shortDescription="x" * 31)),
             "category": ("plugin.json", lambda d: openai(d)["interface"].update(category="Marketing")),
             "supportURL": ("plugin.json", lambda d: openai(d)["interface"].update(supportURL="http://example.com")),
+            "websiteURL": ("plugin.json", lambda d: openai(d)["interface"].update(websiteURL="https://:x@example.com")),
             "brandColorDark": ("plugin.json", lambda d: openai(d)["interface"].update(brandColorDark="#222222")),
             "keywords: must be a list": ("plugin.json", lambda d: d.update(keywords="marketing")),
             "author: must be an object": ("plugin.json", lambda d: d.update(author="Medal Social")),
@@ -67,6 +68,16 @@ class OpenAIPackageTest(unittest.TestCase):
                 source = f"---\nname: medal-branded-email\n{value}\n---\nBody\n".encode()
                 errors = package.validate({**self.contents, path: source})
                 self.assertTrue(any("one line" in e for e in errors))
+
+    def test_rejects_duplicate_skill_fields_and_a_truncated_logo(self):
+        source = b"---\nname: a\ndescription: One\ndescription: Two\n---\nBody\n"
+        errors = package.validate({
+            **self.contents,
+            "skills/medal-branded-email/SKILL.md": source,
+            "assets/logo.png": self.contents["assets/logo.png"][:10],
+        })
+        for expected in ("duplicate front matter", "logo: must be"):
+            self.assertTrue(any(expected in e for e in errors))
 
     def test_zip_is_reproducible_with_the_manifest_at_its_root(self):
         with tempfile.TemporaryDirectory() as folder:
