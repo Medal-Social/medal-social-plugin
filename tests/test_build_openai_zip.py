@@ -1,0 +1,65 @@
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import build_openai_zip as package
+
+
+class OpenAIPackageTest(unittest.TestCase):
+    def setUp(self):
+        self.contents = {p: s.read_bytes() for p, s in package.package_files().items()}
+
+    def errors_after(self, path, change):
+        document = json.loads(self.contents[path])
+        change(document)
+        return package.validate({**self.contents, path: json.dumps(document).encode()})
+
+    def test_package_is_valid(self):
+        self.assertEqual(package.validate(self.contents), [])
+
+    def test_identity_matches_the_other_hosts(self):
+        ours = json.loads(self.contents["plugin.json"])
+        for host in (".claude-plugin", ".cursor-plugin"):
+            other = json.loads((package.ROOT / host / "plugin.json").read_text())
+            self.assertEqual((ours["name"], ours["version"]), (other["name"], other["version"]))
+
+    def test_server_address_matches_the_shared_config(self):
+        ours = json.loads(self.contents["mcp.json"])["mcpServers"]["medal-social"]["url"]
+        shared = json.loads((package.ROOT / "mcp.json").read_text())["mcpServers"]["medal-social"]["url"]
+        self.assertEqual(ours, shared)
+
+    def test_rejects_broken_rules(self):
+        openai = lambda d: d["extensions"]["com.openai"]
+        auth = lambda d: d["mcpServers"]["medal-social"]["extensions"]["com.openai"]["auth"]
+        cases = {
+            "shortDescription": ("plugin.json", lambda d: openai(d)["interface"].update(shortDescription="x" * 31)),
+            "category": ("plugin.json", lambda d: openai(d)["interface"].update(category="Marketing")),
+            "supportURL": ("plugin.json", lambda d: openai(d)["interface"].update(supportURL="http://example.com")),
+            "brandColorDark": ("plugin.json", lambda d: openai(d)["interface"].update(brandColorDark="#222222")),
+            "positive": ("plugin.json", lambda d: openai(d)["review"]["test_cases"]["positive"].pop()),
+            "test_credentials": ("plugin.json", lambda d: openai(d)["review"].update(test_credentials="x")),
+            "registrationUrl": ("mcp.json", lambda d: auth(d).pop("registrationUrl")),
+            "client_secret": ("mcp.json", lambda d: auth(d)["client"].update(client_secret="x")),
+        }
+        for expected, (path, change) in cases.items():
+            with self.subTest(expected):
+                self.assertTrue(any(expected in e for e in self.errors_after(path, change)))
+
+    def test_zip_is_reproducible_with_the_manifest_at_its_root(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first, second = Path(folder, "a.zip"), Path(folder, "b.zip")
+            package.build(self.contents, first)
+            package.build(self.contents, second)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            with zipfile.ZipFile(first) as archive:
+                self.assertIsNone(archive.testzip())
+                self.assertEqual(set(archive.namelist()), set(self.contents))
+                self.assertIn("plugin.json", archive.namelist())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,26 @@
+# ChatGPT and Codex
+
+This folder holds the two files that OpenAI's plugin submission needs: `plugin.json` (listing, review cases and countries) and `mcp.json` (server address and sign-in settings). They become the root of the submission ZIP. The skills, logo and license are copied from the rest of the repository, so there is one copy of each.
+
+## Build
+
+```bash
+python3 scripts/build_openai_zip.py
+```
+
+The script needs Python 3.9 or later and nothing else. It checks the package against OpenAI's documented rules, then writes `dist/medal-social-openai-<version>.zip`. Add `--check` to validate without building. Run the tests with `python3 -m unittest discover tests`.
+
+It never uploads anything. A passing check is not approval by OpenAI, whose portal also scans the skills and the live server.
+
+## Why these files are not in the repository root
+
+OpenAI reads sign-in settings from `extensions` on the server entry in `mcp.json`. Version 1.0.0 of the Agent Plugins format, which OpenAI's documentation uses, does not allow that field, and clients that follow it must skip a server entry with unknown fields. A root `plugin.json` in this format also takes precedence over `.claude-plugin/plugin.json` in GitHub Copilot CLI. Codex CLI 0.171.0 also skips the server when this field is present, so use this folder for the submission ZIP only, not for local installs. Keeping the files here leaves Claude, Cursor and Copilot unchanged.
+
+## Before submitting
+
+- Set the same release version here, in `.claude-plugin/plugin.json` and in `.cursor-plugin/plugin.json`.
+- Select the verified developer identity in OpenAI's portal. The directory shows that name instead of `developerName`.
+- Add the demo video as `extensions["com.openai"].review.demo_recording_url`, or enter it in the portal.
+- Enter the reviewer login only in the portal. Never put it in this repository or the ZIP.
+
+Sources: [submission](https://developers.openai.com/plugins/deploy/submission), [submission errors](https://developers.openai.com/plugins/deploy/submission-errors), [packaging](https://developers.openai.com/plugins/build/plugins), [Agent Plugins 1.0.0](https://github.com/agentplugins/agent-plugins-spec/blob/main/spec/1.0.0.md), [Copilot CLI plugins](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference).

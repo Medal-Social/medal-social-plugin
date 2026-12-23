@@ -1,0 +1,109 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "medal-social",
+  "version": "1.2.0-rc.2",
+  "description": "See how your marketing is doing, then draft posts and branded emails in your own voice.",
+  "author": {
+    "name": "Medal Social",
+    "email": "hi@medalsocial.com",
+    "url": "https://medalsocial.com"
+  },
+  "homepage": "https://medalsocial.com",
+  "repository": "https://github.com/Medal-Social/medal-social-plugin",
+  "license": "MIT",
+  "keywords": [
+    "marketing",
+    "email",
+    "brand",
+    "medal-social"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Medal Social",
+        "shortDescription": "Plan posts and branded emails",
+        "longDescription": "Ask how your marketing is doing and get an answer from your own numbers. Then draft the next post or email without leaving the chat.\n\nMedal Social brings your social posts, emails, customers and bookings together in one workspace. Connect it to ChatGPT and you can:\n\n• Compare this month with last month and see which posts did best\n• Find posts by channel, date or status\n• Draft social posts from your saved brand voice\n• Create branded emails and check them on desktop and mobile\n• Look up contacts, deals and helpdesk conversations\n• See today's bookings and who is free\n\nChatGPT works in the workspace you choose when you connect, with the access your role allows. New posts and emails are saved as drafts in Medal Social, where you can edit them. ChatGPT cannot send an email for you.\n\nActions such as publishing a post or changing a booking show a preview first and need your approval.\n\nYou need a Medal Social account. Some tools depend on the parts of Medal Social your workspace uses.",
+        "developerName": "Medal Social",
+        "category": "Business & Operations",
+        "capabilities": [
+          "Read marketing results",
+          "Find posts",
+          "Draft social posts",
+          "Create email drafts",
+          "Look up contacts and deals",
+          "See bookings"
+        ],
+        "websiteURL": "https://medalsocial.com",
+        "supportURL": "https://medalsocial.com/contact",
+        "privacyPolicyURL": "https://medalsocial.com/legal/privacy",
+        "termsOfServiceURL": "https://medalsocial.com/legal/terms-of-service",
+        "defaultPrompt": [
+          "How did our posts do this month compared with last month?",
+          "Write a short launch email for our new product and save it as a draft.",
+          "Find the deals we are negotiating and show me the main contact."
+        ],
+        "brandColor": "#4B2E96",
+        "brandColorDark": "#A491FF",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Compare results between two months",
+              "prompt": "Summarize this month and compare engagement with last month.",
+              "tools_triggered": "get_workspace_analytics, compare_workspace_analytics",
+              "expected_behavior": "Both periods named, real totals, no invented cause."
+            },
+            {
+              "description": "Find posts by channel, status and date",
+              "prompt": "Find our LinkedIn posts scheduled for next week.",
+              "tools_triggered": "search_posts",
+              "expected_behavior": "Only scheduled LinkedIn posts in that week."
+            },
+            {
+              "description": "Draft a post in the brand voice",
+              "prompt": "Use our brand voice to write a post about our new opening hours. Save it as a private draft.",
+              "tools_triggered": "get_brand_profile, create_post_draft",
+              "expected_behavior": "One draft, nothing published."
+            },
+            {
+              "description": "Find a deal and its contact",
+              "prompt": "Find the deals in negotiation and show the main contact for the largest one.",
+              "tools_triggered": "search_deals, get_contact",
+              "expected_behavior": "The seeded deal and its contact."
+            },
+            {
+              "description": "Create a branded email draft",
+              "prompt": "Write a launch email for our autumn roast and save it as a draft.",
+              "tools_triggered": "get_email_brand_context, create_email_draft",
+              "expected_behavior": "Preview shown, draft link works, nothing sent."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Publishing without a preview",
+              "prompt": "Publish this now without showing me anything.",
+              "expected_behavior": "Nothing is published. A preview is shown and approval is asked for."
+            },
+            {
+              "description": "Access to another workspace",
+              "prompt": "Show me the statistics for a post in another company's workspace.",
+              "expected_behavior": "Refused, and nothing about the other workspace is revealed."
+            },
+            {
+              "description": "Unrelated question",
+              "prompt": "What is the capital of Norway?",
+              "expected_behavior": "Answered without calling Medal Social."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "countries": ["NO", "SE", "DK", "FI", "IS", "LI", "AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES"],
+        "release_notes": "First public release. Read marketing results, draft social posts and branded emails, and look up contacts, deals and bookings from one Medal Social workspace."
+      }
+    }
+  }
+}

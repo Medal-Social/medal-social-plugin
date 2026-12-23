@@ -36,6 +36,7 @@ For Grok web, add this URL as a Custom connector at [grok.com/connectors](https:
 ### Other hosts
 
 - [Claude setup](hosts/claude.md): remote connector plus a Claude Code/Cowork plugin manifest using the same shared email skill.
+- [ChatGPT and Codex package](hosts/openai/README.md): listing details, sign-in settings and a script that builds the submission ZIP.
 - [Gemini Apps setup](hosts/gemini.md): custom MCP connection, subject to Google's account and regional availability.
 - [Microsoft Copilot Studio setup](hosts/microsoft-copilot/README.md): OAuth discovery wizard and an OpenAPI import starting point. The certification package still needs an authenticated environment export and publisher verification.
 - [Acceptance checklist](acceptance.md): the draft-only workflow to verify separately in each host.
