@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Validate the OpenAI plugin package and build its submission ZIP.
 
-Usage: python3 scripts/build_openai_zip.py [--check]
+Usage: python3 scripts/build_openai_zip.py [--check] [--with-auth]
+
+The portal refuses sign-in settings in the ZIP when the plugin already has them,
+so they are left out. Use --with-auth only to create a new plugin.
 
 Uses only the standard library. Nothing is uploaded. Rules come from:
 https://developers.openai.com/plugins/deploy/submission
@@ -128,10 +131,15 @@ def validate(contents):
                 kind = dict if key in ("positive", "negative") else str
                 check(all(isinstance(item, kind) for item in child), f"{path}: wrong entry type")
 
+    def unique(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError("duplicate field")
+        return dict(pairs)
+
     documents = {}
     for name in ("plugin.json", "mcp.json"):
         try:
-            documents[name] = json.loads(contents[name])
+            documents[name] = json.loads(contents[name], object_pairs_hook=unique)
         except (KeyError, ValueError) as error:
             return [f"{name}: missing or not valid JSON ({error})"]
         if not isinstance(documents[name], dict):
@@ -155,6 +163,7 @@ def validate(contents):
     text(author.get("email"), "author.email", 320)
     https(author.get("url"), "author.url")
     https(manifest.get("homepage"), "homepage")
+    https(manifest.get("repository"), "repository")
     check(len(manifest.get("keywords", [])) <= 25, "keywords: limit 25")
 
     # Listing
@@ -227,7 +236,11 @@ def validate(contents):
     check(folders, "skills: at least one required")
     skill_names = set()
     for folder in sorted(folders):
-        source = contents.get(f"skills/{folder}/SKILL.md", b"").decode("utf-8", "replace")
+        try:
+            source = contents.get(f"skills/{folder}/SKILL.md", b"").decode("utf-8")
+        except UnicodeDecodeError:
+            errors.append(f"skill {folder}: SKILL.md must be UTF-8")
+            continue
         match = re.match(r"---\n(.*?)\n---\n(.*)", source, re.S)
         if not match:
             errors.append(f"skill {folder}: SKILL.md with front matter required")
@@ -247,6 +260,14 @@ def validate(contents):
         check(fields.get("name") not in skill_names, f"skill {folder}: duplicate name")
         skill_names.add(fields.get("name"))
     return errors
+
+
+def without_auth(contents):
+    """Drop the sign-in settings, which the portal keeps for an existing plugin."""
+    mcp = json.loads(contents["mcp.json"])
+    for server in mcp["mcpServers"].values():
+        server.pop("extensions")
+    return {**contents, "mcp.json": (json.dumps(mcp, indent=2) + "\n").encode()}
 
 
 def build(contents, target):
@@ -276,7 +297,10 @@ def main():
         print("Package is valid.")
         return 0
     version = json.loads(contents["plugin.json"])["version"]
-    target = ROOT / "dist" / f"medal-social-openai-{version}.zip"
+    suffix = "-with-auth" if "--with-auth" in sys.argv[1:] else ""
+    if not suffix:
+        contents = without_auth(contents)
+    target = ROOT / "dist" / f"medal-social-openai-{version}{suffix}.zip"
     build(contents, target)
     print(f"Built {target.relative_to(ROOT)} with {len(contents)} files.")
     return 0

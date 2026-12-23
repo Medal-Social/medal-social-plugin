@@ -8,7 +8,11 @@ This folder holds the two files that OpenAI's plugin submission needs: `plugin.j
 python3 scripts/build_openai_zip.py
 ```
 
-The script needs Python 3.9 or later and a git clone, because it packages only tracked skill files. It checks the package against OpenAI's documented rules, then writes `dist/medal-social-openai-<version>.zip`. Add `--check` to validate without building. Run the tests with `python3 -m unittest discover tests`.
+The script needs Python 3.9 or later and a git clone, because it packages only tracked skill files. It checks the package against OpenAI's documented rules, then writes `dist/medal-social-openai-<version>.zip`. Add `--check` to validate without building.
+
+Our plugin already has its sign-in settings in OpenAI's portal, and the portal refuses a ZIP that declares them again. The script therefore leaves them out. Use `--with-auth` only when creating a new plugin, where OpenAI requires them.
+
+Run the tests with `python3 -m unittest discover tests`.
 
 It never uploads anything. A passing check is not approval by OpenAI, whose portal also scans the skills and the live server.
 

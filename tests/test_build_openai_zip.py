@@ -39,6 +39,7 @@ class OpenAIPackageTest(unittest.TestCase):
             "shortDescription": ("plugin.json", lambda d: openai(d)["interface"].update(shortDescription="x" * 31)),
             "category": ("plugin.json", lambda d: openai(d)["interface"].update(category="Marketing")),
             "supportURL": ("plugin.json", lambda d: openai(d)["interface"].update(supportURL="http://example.com")),
+            "repository": ("plugin.json", lambda d: d.update(repository="https://a:b@github.com/x")),
             "websiteURL": ("plugin.json", lambda d: openai(d)["interface"].update(websiteURL="https://:x@example.com")),
             "brandColorDark": ("plugin.json", lambda d: openai(d)["interface"].update(brandColorDark="#222222")),
             "keywords: must be a list": ("plugin.json", lambda d: d.update(keywords="marketing")),
@@ -78,6 +79,17 @@ class OpenAIPackageTest(unittest.TestCase):
         })
         for expected in ("duplicate front matter", "logo: must be"):
             self.assertTrue(any(expected in e for e in errors))
+
+    def test_rejects_duplicate_json_fields_and_other_encodings(self):
+        doubled = self.contents["mcp.json"].replace(b'"type": "oauth",', b'"type": "oauth", "type": "oauth",')
+        self.assertIn("duplicate field", package.validate({**self.contents, "mcp.json": doubled})[0])
+        path = "skills/medal-branded-email/SKILL.md"
+        errors = package.validate({**self.contents, path: self.contents[path] + b"\xf8"})
+        self.assertTrue(any("UTF-8" in e for e in errors))
+
+    def test_sign_in_settings_can_be_left_out(self):
+        servers = json.loads(package.without_auth(self.contents)["mcp.json"])["mcpServers"]
+        self.assertEqual(set(servers["medal-social"]), {"type", "url"})
 
     def test_zip_is_reproducible_with_the_manifest_at_its_root(self):
         with tempfile.TemporaryDirectory() as folder:
