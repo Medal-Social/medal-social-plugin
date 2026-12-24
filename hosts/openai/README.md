@@ -22,6 +22,7 @@ OpenAI reads sign-in settings from `extensions` on the server entry in `mcp.json
 
 ## Before submitting
 
+- List only what the portal's tool scan shows. The existing connection asks for a fixed set of permissions without bookings, sites or Google Business hours, and the portal does not let a draft change it. OpenAI documents permission changes as an update to a published plugin, so add those features to the listing after that update.
 - Keep `name` as it is. OpenAI assigned it to the existing plugin, and an update with another name is refused. People see `displayName`.
 - Set the same release version here, in `.claude-plugin/plugin.json` and in `.cursor-plugin/plugin.json`.
 - Select the verified developer identity in OpenAI's portal. It is Medal Social AS, and the directory shows that name whatever `developerName` says.
