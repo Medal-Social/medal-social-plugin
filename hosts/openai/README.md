@@ -26,7 +26,7 @@ OpenAI reads sign-in settings from `extensions` on the server entry in `mcp.json
 - Keep `name` as it is. OpenAI assigned it to the existing plugin, and an update with another name is refused. People see `displayName`.
 - Set the same release version here, in `.claude-plugin/plugin.json` and in `.cursor-plugin/plugin.json`.
 - Select the verified developer identity in OpenAI's portal. It is Medal Social AS, and the directory shows that name whatever `developerName` says.
-- Upload the demo video to the GitHub release for this version. `review.demo_recording_url` points there.
+- Record a new demo video if the review cases changed. Upload it to the GitHub release for this version, and set `extensions["com.openai"].review.demo_recording_url` to that file.
 - Run every review case in ChatGPT with the reviewer account first. The demo workspace needs a saved brand voice and Brand Center colours, or the email case is refused.
 - Enter the reviewer login only in the portal. Never put it in this repository or the ZIP.
 
