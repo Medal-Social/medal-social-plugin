@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "app-6a92acef6b408191bf8704b6d43f8cfa",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "See how your marketing is doing, then draft posts and branded emails in your own voice.",
   "author": {
     "name": "Medal Social",
@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Medal Social",
         "shortDescription": "Plan posts and branded emails",
-        "longDescription": "Ask how your marketing is doing and get an answer from your own numbers. Then draft the next post or email without leaving the chat.\n\nMedal Social brings your social posts, emails, customers and bookings together in one workspace. Connect it to ChatGPT and you can:\n\n• Compare this month with last month and see which posts did best\n• Find posts by channel, date or status\n• Draft social posts from your saved brand voice\n• Create branded emails and check them on desktop and mobile\n• Look up contacts, deals and helpdesk conversations\n• See today's bookings and who is free\n\nChatGPT works in the workspace you choose when you connect, with the access your role allows. New posts and emails are saved as drafts in Medal Social, where you can edit them. ChatGPT cannot send an email for you.\n\nActions such as publishing a post or changing a booking show a preview first and need your approval.\n\nYou need a Medal Social account. Some tools depend on the parts of Medal Social your workspace uses.",
+        "longDescription": "Ask how your marketing is doing and get an answer from your own numbers. Then draft the next post or email without leaving the chat.\n\nMedal Social brings your social posts, emails and customers together in one workspace. Connect it to ChatGPT and you can:\n\n• Compare this month with last month and see which posts did best\n• Find posts by channel, date or status\n• Draft social posts from your saved brand voice\n• Create branded emails and check them on desktop and mobile\n• Look up contacts, deals and helpdesk conversations\n\nChatGPT works in the workspace you choose when you connect, with the access your role allows. New posts and emails are saved as drafts in Medal Social, where you can edit them. ChatGPT cannot send an email for you.\n\nScheduling or publishing a post shows a preview first and needs your approval.\n\nYou need a Medal Social account. Some tools depend on the parts of Medal Social your workspace uses.",
         "developerName": "Medal Social AS",
         "category": "Business & Operations",
         "capabilities": [
@@ -30,8 +30,7 @@
           "Find posts",
           "Draft social posts",
           "Create email drafts",
-          "Look up contacts and deals",
-          "See bookings"
+          "Look up contacts and deals"
         ],
         "websiteURL": "https://medalsocial.com",
         "supportURL": "https://medalsocial.com/contact",
@@ -102,7 +101,7 @@
       },
       "publication": {
         "countries": ["NO", "SE", "DK", "FI", "IS", "LI", "AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES"],
-        "release_notes": "First public release. Read marketing results, draft social posts and branded emails, and look up contacts, deals and bookings from one Medal Social workspace."
+        "release_notes": "First public release. Read marketing results, draft social posts and branded emails, and look up contacts and deals from one Medal Social workspace."
       }
     }
   }
