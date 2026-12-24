@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "app-6a92acef6b408191bf8704b6d43f8cfa",
-  "version": "1.2.0-rc.2",
+  "version": "1.2.0",
   "description": "See how your marketing is doing, then draft posts and branded emails in your own voice.",
   "author": {
     "name": "Medal Social",
