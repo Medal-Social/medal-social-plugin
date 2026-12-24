@@ -9,6 +9,10 @@ For a change, call its preview tool first. Explain the exact before/after and ma
 
 If a preview expires or a record changes, read the latest state and prepare a new preview for approval. An external write with an uncertain outcome may already have succeeded: inspect current provider state before any further action. Do not create another request just to bypass an uncertainty or conflict refusal.
 
+## Approval in Medal Social
+
+A write tool can answer `pending_approval`. Nothing has run yet: a person must approve the action in Medal Social. Give the user the returned link and when it expires, then stop. Do not repeat the action, and do not describe it as done. When the user says they answered, call `get_operation_status` with the returned `operation_id` and report exactly what it says: still waiting, running, done, declined, expired or failed. If it is declined, do not send it again unless the user asks.
+
 ## Bookings
 
 Use today's summary or bounded search, then inspect the matching appointment. Report dates in the workspace's time zone. For creation, find the existing CRM contact, service and resource, then check availability. The connector creates a staff booking with payment settled at the counter; it does not initiate online payment. A preview does not reserve a slot. Rescheduling replaces the appointment and preserves its history. Show the notification choice before approval.
